@@ -1,0 +1,64 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+
+# Load dataset
+data = pd.read_csv('/content/train.csv')  # Upload train.csv to Colab first
+
+# Feature and target
+X = data[['GrLivArea']]
+y = data['SalePrice']
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Train model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# Predict
+y_pred = model.predict(X_test)
+
+# Evaluation
+print("R² Score:", r2_score(y_test, y_pred))
+print("MSE:", mean_squared_error(y_test, y_pred))
+
+# Predict a new house
+new_house = pd.DataFrame({'GrLivArea': [2000]})
+predicted_price = model.predict(new_house)
+print("Predicted Price:", predicted_price[0])
+
+# -------------------------
+# Matplotlib Visualization
+# -------------------------
+
+plt.figure(figsize=(10, 6))
+
+# Scatter plot of actual data
+plt.scatter(X_test, y_test,
+            color='blue',
+            alpha=0.5,
+            label='Actual Prices')
+
+# Regression line
+sorted_idx = X_test['GrLivArea'].argsort()
+plt.plot(
+    X_test.iloc[sorted_idx],
+    y_pred[sorted_idx],
+    color='red',
+    linewidth=2,
+    label='Regression Line'
+)
+
+plt.xlabel('Ground Living Area (sq ft)')
+plt.ylabel('Sale Price ($)')
+plt.title('Linear Regression: House Price Prediction')
+plt.legend()
+plt.grid(True)
+
+plt.show()
